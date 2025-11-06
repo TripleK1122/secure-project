@@ -6,12 +6,17 @@ on:
       - main
   pull_request:
 
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
   terraform-validate:
     name: Terraform Validate & Plan (DEV)
     runs-on: ubuntu-latest
     env:
       AWS_REGION: us-east-1
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -41,6 +46,7 @@ jobs:
     needs: terraform-validate
     env:
       AWS_REGION: us-east-1
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
