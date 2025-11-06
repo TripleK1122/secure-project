@@ -1,0 +1,17 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "RequireTags",
+            "Effect": "Deny",
+            "Action": "ec2:RunInstances",
+            "Resource": "arn:aws:ec2:*:*:instance/*",
+            "Condition": {
+                "Null": {
+                    "aws:RequestTag/Environment": "true",
+                    "aws:RequestTag/Owner": "true"
+                }
+            }
+        }
+    ]
+}

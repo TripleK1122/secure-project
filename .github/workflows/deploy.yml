@@ -1,0 +1,65 @@
+name: 🌍 Terraform Multi-Env Validation
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  terraform-validate:
+    name: Terraform Validate & Plan (DEV)
+    runs-on: ubuntu-latest
+    env:
+      AWS_REGION: us-east-1
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_TERRAFORM_ROLE }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Terraform Init (DEV)
+        working-directory: ./env/management
+        run: terraform init -input=false
+
+      - name: Terraform Validate & Plan (DEV)
+        working-directory: ./env/management
+        run: terraform plan -var="environment=dev"
+
+  terraform-prod:
+    name: Terraform Validate & Plan (PROD)
+    runs-on: ubuntu-latest
+    needs: terraform-validate
+    env:
+      AWS_REGION: us-east-1
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_TERRAFORM_ROLE }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Terraform Init (PROD)
+        working-directory: ./env/management
+        run: terraform init -input=false
+
+      - name: Terraform Validate & Plan (PROD)
+        working-directory: ./env/management
+        run: terraform plan -var="environment=prod"
