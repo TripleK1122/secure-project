@@ -38,7 +38,8 @@ jobs:
 
       - name: Terraform Validate & Plan (DEV)
         working-directory: ./env/management
-        run: terraform plan -var="environment=dev"
+        run: terraform plan
+
 
   terraform-prod:
     name: Terraform Validate & Plan (PROD)
